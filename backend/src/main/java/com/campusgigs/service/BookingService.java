@@ -9,6 +9,7 @@ import com.campusgigs.model.BookingStatus;
 import com.campusgigs.model.ServiceListing;
 import com.campusgigs.model.User;
 import com.campusgigs.repository.BookingRepository;
+import com.campusgigs.repository.ReviewRepository;
 import com.campusgigs.repository.ServiceListingRepository;
 import com.campusgigs.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +29,7 @@ public class BookingService {
     private final BookingRepository bookingRepository;
     private final ServiceListingRepository serviceListingRepository;
     private final UserRepository userRepository;
+    private final ReviewRepository reviewRepository;
 
     @Transactional
     public BookingResponse createBooking(BookingRequest request) {
@@ -63,8 +65,15 @@ public class BookingService {
 
         return unique.values().stream()
                 .sorted(Comparator.comparing(Booking::getScheduledAt).reversed())
-                .map(BookingResponse::fromEntity)
+                .map(this::toResponseWithReview)
                 .toList();
+    }
+
+    private BookingResponse toResponseWithReview(Booking booking) {
+        BookingResponse response = BookingResponse.fromEntity(booking);
+        reviewRepository.findByBookingId(booking.getId())
+                .ifPresent(review -> response.setReviewRating(review.getRating()));
+        return response;
     }
 
     @Transactional

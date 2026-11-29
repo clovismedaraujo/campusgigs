@@ -26,6 +26,9 @@ public class ServiceListingResponse {
     private String providerCourse;
     private String providerPhone;
     private Boolean active;
+    /** Média das notas recebidas (1 a 5); nula quando ainda não há avaliações. */
+    private Double averageRating;
+    private long reviewCount;
     private LocalDateTime createdAt;
 
     public static ServiceListingResponse fromEntity(ServiceListing listing) {

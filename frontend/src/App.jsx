@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import RegisterForm from './components/RegisterForm';
 import ServiceListingForm from './components/ServiceListingForm';
+import BookingRequestForm from './components/BookingRequestForm';
+import MyBookings from './components/MyBookings';
 import { loginUser } from './services/userService';
 import { DEFAULT_CATEGORIES, getListings } from './services/listingService';
+import { getBookings } from './services/bookingService';
 import './App.css';
 
 export default function App() {
@@ -15,6 +18,7 @@ export default function App() {
   const [listings, setListings] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
+  const [bookings, setBookings] = useState([]);
 
   const loadListings = async (category = selectedCategory, search = searchTerm) => {
     try {
@@ -28,6 +32,9 @@ export default function App() {
   useEffect(() => {
     if (currentUser) {
       loadListings();
+      getBookings(currentUser.id)
+        .then(setBookings)
+        .catch(() => setBookings([]));
     }
     // Carrega o mural só ao autenticar; a busca por filtros é disparada pelo usuário.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -50,6 +57,14 @@ export default function App() {
 
   const handleListingCreated = (newListing) => {
     setListings((prev) => [newListing, ...prev]);
+  };
+
+  const handleBookingCreated = (newBooking) => {
+    setBookings((prev) => [newBooking, ...prev]);
+  };
+
+  const handleBookingUpdated = (updated) => {
+    setBookings((prev) => prev.map((b) => (b.id === updated.id ? updated : b)));
   };
 
   const handleFilterChange = (newCategory, newSearch) => {
@@ -76,7 +91,10 @@ export default function App() {
             <button
               type="button"
               className="btn-logout"
-              onClick={() => setCurrentUser(null)}
+              onClick={() => {
+                setCurrentUser(null);
+                setBookings([]);
+              }}
             >
               Sair
             </button>
@@ -91,6 +109,14 @@ export default function App() {
               <ServiceListingForm
                 provider={currentUser}
                 onListingCreated={handleListingCreated}
+              />
+            </section>
+
+            <section className="dashboard-section">
+              <MyBookings
+                currentUser={currentUser}
+                bookings={bookings}
+                onBookingUpdated={handleBookingUpdated}
               />
             </section>
 
@@ -148,6 +174,13 @@ export default function App() {
                             <strong>Prestador:</strong> {item.providerName}
                           </span>
                         </div>
+                        {item.providerId !== currentUser.id && (
+                          <BookingRequestForm
+                            listing={item}
+                            client={currentUser}
+                            onBookingCreated={handleBookingCreated}
+                          />
+                        )}
                       </article>
                     ))}
                   </div>

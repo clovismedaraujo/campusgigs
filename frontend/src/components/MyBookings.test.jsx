@@ -61,4 +61,19 @@ describe('MyBookings', () => {
     expect(bookingService.completeBooking).toHaveBeenCalledWith(5, 1);
     expect(onBookingUpdated).toHaveBeenCalledWith(completed);
   });
+
+  it('deve oferecer avaliação ao solicitante quando o agendamento está concluído e sem nota', () => {
+    const completed = { ...pendingBooking, status: 'COMPLETED', reviewRating: null };
+    render(<MyBookings currentUser={{ id: 2 }} bookings={[completed]} onBookingUpdated={vi.fn()} />);
+
+    expect(screen.getByRole('button', { name: /enviar avaliação/i })).toBeInTheDocument();
+  });
+
+  it('deve mostrar a nota já dada e não oferecer nova avaliação', () => {
+    const reviewed = { ...pendingBooking, status: 'COMPLETED', reviewRating: 5 };
+    render(<MyBookings currentUser={{ id: 2 }} bookings={[reviewed]} onBookingUpdated={vi.fn()} />);
+
+    expect(screen.getByText(/sua avaliação: 5/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /enviar avaliação/i })).not.toBeInTheDocument();
+  });
 });

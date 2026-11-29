@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { completeBooking } from '../services/bookingService';
+import ReviewForm from './ReviewForm';
 
 const STATUS_LABELS = {
   PENDING: 'Pendente',
@@ -78,6 +79,18 @@ export default function MyBookings({ currentUser, bookings, onBookingUpdated }) 
                     </span>
                   )}
                 </div>
+                {booking.reviewRating != null && (
+                  <span className="review-given">
+                    {isProvider ? 'Nota recebida' : 'Sua avaliação'}: {booking.reviewRating} ★
+                  </span>
+                )}
+                {!isProvider && booking.status === 'COMPLETED' && booking.reviewRating == null && (
+                  <ReviewForm
+                    booking={booking}
+                    reviewer={currentUser}
+                    onReviewed={(rating) => onBookingUpdated({ ...booking, reviewRating: rating })}
+                  />
+                )}
                 {isProvider && booking.status === 'PENDING' && (
                   <button
                     type="button"

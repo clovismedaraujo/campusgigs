@@ -173,6 +173,13 @@ export default function App() {
                           <span>
                             <strong>Prestador:</strong> {item.providerName}
                           </span>
+                          <span className="listing-rating">
+                            {item.reviewCount > 0
+                              ? `★ ${Number(item.averageRating).toFixed(1)} (${item.reviewCount} ${
+                                  item.reviewCount === 1 ? 'avaliação' : 'avaliações'
+                                })`
+                              : 'Sem avaliações ainda'}
+                          </span>
                         </div>
                         {item.providerId !== currentUser.id && (
                           <BookingRequestForm

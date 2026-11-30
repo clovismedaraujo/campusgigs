@@ -27,6 +27,8 @@ public class BookingResponse {
     private LocalDateTime scheduledAt;
     private BookingStatus status;
     private String notes;
+    /** Nota dada pelo solicitante; nula enquanto o agendamento não foi avaliado. */
+    private Integer reviewRating;
     private LocalDateTime createdAt;
 
     public static BookingResponse fromEntity(Booking booking) {

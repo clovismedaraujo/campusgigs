@@ -5,9 +5,11 @@ import com.campusgigs.dto.ServiceListingResponse;
 import com.campusgigs.exception.InvalidServiceListingException;
 import com.campusgigs.exception.ResourceNotFoundException;
 import com.campusgigs.model.Category;
+import com.campusgigs.model.Review;
 import com.campusgigs.model.ServiceListing;
 import com.campusgigs.model.User;
 import com.campusgigs.repository.CategoryRepository;
+import com.campusgigs.repository.ReviewRepository;
 import com.campusgigs.repository.ServiceListingRepository;
 import com.campusgigs.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +26,7 @@ public class ServiceListingService {
     private final ServiceListingRepository serviceListingRepository;
     private final CategoryRepository categoryRepository;
     private final UserRepository userRepository;
+    private final ReviewRepository reviewRepository;
 
     @Transactional
     public ServiceListingResponse createListing(ServiceListingRequest request) {
@@ -66,8 +69,17 @@ public class ServiceListingService {
                             || listing.getDescription().toLowerCase(Locale.ROOT).contains(term)
                             || listing.getCategory().getName().toLowerCase(Locale.ROOT).contains(term);
                 })
-                .map(ServiceListingResponse::fromEntity)
+                .map(this::toResponseWithRating)
                 .toList();
+    }
+
+    private ServiceListingResponse toResponseWithRating(ServiceListing listing) {
+        ServiceListingResponse response = ServiceListingResponse.fromEntity(listing);
+        List<Review> reviews = reviewRepository.findByBookingServiceListingId(listing.getId());
+        response.setReviewCount(reviews.size());
+        response.setAverageRating(reviews.isEmpty() ? null
+                : reviews.stream().mapToInt(Review::getRating).average().orElse(0));
+        return response;
     }
 
     private Category resolveCategory(ServiceListingRequest request) {

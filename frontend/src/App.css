@@ -400,3 +400,15 @@ textarea:focus {
   background: #fee2e2;
   color: #991b1b;
 }
+
+/* Avaliações */
+.listing-rating {
+  color: #b45309;
+  font-weight: 600;
+}
+
+.review-given {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #b45309;
+}

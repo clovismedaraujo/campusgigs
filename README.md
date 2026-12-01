@@ -20,11 +20,17 @@ Projeto desenvolvido para a disciplina **DIM0510 — Processos de Software** (UF
 ## Documentação e Links Importantes
 
 - **Proposta de Produto (Sprint 0):** [`docs/proposta.md`](docs/proposta.md)
-- **Acordo de Processo (revisado na Sprint 1):** [`acordo-de-processo.md`](acordo-de-processo.md)
+- **Acordo de Processo (revisão 2, Sprint 2):** [`acordo-de-processo.md`](acordo-de-processo.md)
 - **Retrospectiva da Sprint 1:** [`docs/retrospectiva-01.md`](docs/retrospectiva-01.md)
+- **Retrospectiva final (Sprint 2):** [`docs/retrospectiva-02.md`](docs/retrospectiva-02.md)
+- **Métricas DORA (Sprint 2):** [`docs/dora.md`](docs/dora.md), recalculáveis com [`docs/scripts/dora.py`](docs/scripts/dora.py)
+- **Mapa do Fluxo de Valor (Sprint 2):** [`docs/vsm.md`](docs/vsm.md)
+- **Evidências de CI e proteção da `main`:** [`docs/evidencias/`](docs/evidencias/README.md)
+- **Uso de IA:** [`docs/uso-de-ia.md`](docs/uso-de-ia.md)
 - **Quadro Kanban (GitHub Projects):** [Project #4](https://github.com/users/clovismedaraujo/projects/4)
 - **Vídeo da Sprint 0 (5 min):** [Assistir no YouTube](https://youtu.be/ODNgp3iCyoM)
 - **Vídeo da Sprint 1 (5 min):** https://youtu.be/Iey68kA-arU
+- **Vídeo da Sprint 2 (5 min):** https://youtu.be/QKehYhl_lJg
 
 ---
 
@@ -34,10 +40,24 @@ Projeto desenvolvido para a disciplina **DIM0510 — Processos de Software** (UF
 - **Banco de Dados:** PostgreSQL 16 (produção/CI) e H2 Database em memória (perfil `dev` e testes automatizados)
 - **Frontend:** React 18 + Vite 5
 - **Testes Automatizados:** JUnit 5 + MockMvc (Backend) e Vitest + React Testing Library (Frontend)
+- **Qualidade e entrega:** Checkstyle e ESLint, GitHub Actions (jobs `backend`, `frontend` e `docker`, todos obrigatórios na `main`), Docker e Docker Compose (PostgreSQL + backend + frontend servido por nginx)
 
 ---
 
-## Incremento Funcional Entregue (Sprint 1)
+## MVP Entregue (Sprint 2)
+
+O critério de pronto do MVP (`docs/proposta.md`) é: **cadastrar → publicar ou buscar um serviço → solicitar agendamento → avaliar**, de ponta a ponta, sem intervenção manual. Esse fluxo está completo.
+
+| Funcionalidade | Endpoints | Sprint |
+|---|---|---|
+| Cadastro e login com e-mail institucional da UFRN e política de senha | `POST /api/users/register`, `POST /api/users/login` | 1 |
+| Criar anúncio e buscar ou filtrar no mural | `POST /api/listings`, `GET /api/listings?category=&search=` | 1 |
+| Solicitar agendamento, ver "Meus agendamentos" e o prestador concluir | `POST /api/bookings`, `GET /api/bookings?userId=`, `PATCH /api/bookings/{id}/complete` | 2 |
+| Avaliar o prestador (nota de 1 a 5) e ver a média no mural | `POST /api/reviews` (média em `GET /api/listings`) | 2 |
+
+Fora do escopo do MVP, como definido na proposta: pagamento no app, chat em tempo real, notificações e app nativo. Também ficaram fora a confirmação ou recusa de agendamento pelo prestador e a edição de anúncio (#15).
+
+### Incremento Funcional da Sprint 1
 
 1. **Cadastro e Autenticação Segura com E-mail Institucional da UFRN:**
    - Validação de domínios institucionais aprovados da UFRN (`@ufrn.edu.br`, `@escolar.ufrn.br`, `@ufrn.br`, `@imd.ufrn.br`, `@dca.ufrn.br`).
@@ -124,20 +144,25 @@ Acesse a aplicação no navegador em: **http://localhost:5173/**
    - Clique em **Publicar anúncio** com campos vazios para conferir a validação de campos obrigatórios.
    - Preencha **Título** (ex.: *Monitoria de Cálculo I*), **Categoria** (*Aula Particular / Monitoria*), **Descrição**, **Preço** (*40.00*) e **Disponibilidade** (*Seg e Qua à tarde*) e clique em **Publicar anúncio**.
 6. **Conferir na busca:** Veja o anúncio recém-publicado aparecer imediatamente no **Mural do Campus (Serviços Disponíveis na Busca)** logo abaixo, podendo filtrá-lo por categoria ou termo de busca.
+7. **Solicitar agendamento:** Clique em **Sair** e cadastre um **segundo** estudante (ex.: `beto@ufrn.edu.br`). No card do anúncio, informe **Data e horário** e clique em **Solicitar agendamento**. O pedido aparece em **Meus agendamentos** como **Pendente**. O formulário não aparece nos seus próprios anúncios.
+8. **Concluir o serviço:** Saia e entre de novo com o primeiro estudante (o prestador). Em **Meus agendamentos**, clique em **Marcar como concluído**.
+9. **Avaliar:** Entre de novo com o segundo estudante. No agendamento concluído, escolha a **Nota do serviço** e clique em **Enviar avaliação**. O card mostra "Sua avaliação: N ★" e o mural passa a exibir a média, por exemplo "★ 5.0 (1 avaliação)".
 
 ---
 
 ## Como Executar os Testes Automatizados
 
-### Testes do Backend (JUnit 5 + MockMvc — 31 testes)
+### Testes do Backend (JUnit 5 + MockMvc + Checkstyle — 39 testes)
 ```bash
 cd backend
-./mvnw test
+./mvnw verify   # Checkstyle + testes
 ```
 
-### Testes do Frontend (Vitest + Testing Library — 10 testes)
+### Testes do Frontend (ESLint + Vitest + Testing Library — 19 testes)
 ```bash
 cd frontend
+npm ci
+npm run lint
 npm test
 ```
 
